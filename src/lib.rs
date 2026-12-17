@@ -28,28 +28,28 @@ fn hashmap_to_json(map: &HashMap<&str, serde_json::Value>) -> Result<serde_json:
     Ok(serde_json::from_str(serde_json::to_string(&map)?.as_str())?)
 }
 
-fn opsert<'a, T: serde::ser::Serialize>(
+fn opsert<'a>(
     name: &'a str,
-    value: Option<T>,
+    value: serde_json::Value,
     map: &mut HashMap<&'a str, serde_json::Value>,
 ) {
-    if value.is_some() {
-        map.insert(name, json!(value));
+    if !value.is_null() {
+        map.insert(name, value);
     };
 }
 
 macro_rules! opsert_input_handler {
     ($m: expr, $v: ident) => {{
-        opsert(stringify!($v), Some($v), $m);
+        opsert(stringify!($v), json!($v), $m);
     }};
     ($m: expr, (exact $v: ident)) => {{
         $m.insert(stringify!($v), $v);
     }};
     ($m: expr, ($k: literal, $v: expr)) => {{
-        opsert($k, Some($v), $m);
+        opsert($k, json!($v), $m);
     }};
     ($m: expr, (json $v: expr)) => {{
-        $m.insert(stringify!($v), json!($v));
+        opsert(stringify!($v), json!($v), $m);
     }};
 }
 
